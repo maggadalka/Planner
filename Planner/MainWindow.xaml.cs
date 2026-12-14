@@ -138,9 +138,31 @@ namespace Planner
         }
 
 
+        // кнопка "Добавить задачу"
         private void AddTaskButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Здесь будет окно добавления задачи", "Информация");
+            var addWindow = new Planner.Views.AddTaskWindow();
+
+            addWindow.Owner = this;
+
+            addWindow.ShowDialog();
+
+            if (addWindow.IsConfirmed && addWindow.NewTask != null)
+            {
+                _taskService.AddTask(
+                    addWindow.NewTask.Title,
+                    addWindow.NewTask.Description,
+                    addWindow.NewTask.DueDate,
+                    addWindow.NewTask.Priority
+                );
+
+                _taskService.SaveTasks();
+                _allTasks = _taskService.GetAllTasks();
+                ApplyFilter();
+
+                MessageBox.Show("Задача добавлена!", "Успех",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
 
         private void DeleteTaskButton_Click(object sender, RoutedEventArgs e)

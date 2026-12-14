@@ -1,0 +1,62 @@
+﻿using System;
+using System.Windows;
+using System.Windows.Controls;
+using Planner.Models;
+
+namespace Planner.Views
+{
+    public partial class AddTaskWindow : Window
+    {
+        public Task NewTask { get; private set; }
+
+        public bool IsConfirmed { get; private set; }
+
+        public AddTaskWindow()
+        {
+            InitializeComponent();
+
+            DueDatePicker.SelectedDate = DateTime.Now.AddDays(1);
+        }
+
+        // кнопка "Добавить"
+        private void AddButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TitleTextBox.Text))
+            {
+                MessageBox.Show("Введите заголовок задачи", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (DueDatePicker.SelectedDate == null)
+            {
+                MessageBox.Show("Выберите срок выполнения", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            ComboBoxItem selectedPriority = (ComboBoxItem)PriorityComboBox.SelectedItem;
+            int priorityValue = int.Parse(selectedPriority.Tag.ToString());
+            Priority priority = (Priority)priorityValue;
+
+            // создание задачи
+            NewTask = new Task(
+                0, 
+                TitleTextBox.Text.Trim(),
+                DescriptionTextBox.Text.Trim(),
+                DueDatePicker.SelectedDate.Value,
+                priority
+            );
+
+            IsConfirmed = true;
+            this.Close(); 
+        }
+
+        // кнопка "Отмена"
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            IsConfirmed = false;
+            this.Close();
+        }
+    }
+}
