@@ -1,0 +1,137 @@
+﻿using Planner.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+
+namespace Planner.Services
+{
+    // сервис для управления задачами
+    public class TaskService
+    {
+        private List<Task> _tasks;
+
+        private string _filePath;
+
+        private int _nextId;
+
+        // конструктор создаёт сервис с указанием пути к файлу
+        public TaskService(string filePath)
+        {
+            _filePath = filePath;
+            _tasks = new List<Task>();
+            _nextId = 1;
+        }
+
+        // загрузить задачи из файла при запуске программы
+        public void LoadTasks()
+        {
+            if (File.Exists(_filePath))
+            {
+                string json = File.ReadAllText(_filePath);
+
+                _tasks = JsonSerializer.Deserialize<List<Task>>(json);
+
+                if (_tasks != null && _tasks.Count > 0)
+                {
+                    _nextId = _tasks.Max(t => t.Id) + 1;
+                }
+                else
+                {
+                    _tasks = new List<Task>();
+                }
+            }
+        }
+
+        // сохранить задачи в файл
+        public void SaveTasks()
+        {
+            string json = JsonSerializer.Serialize(_tasks, new JsonSerializerOptions
+            {
+                WriteIndented = true 
+            });
+
+            File.WriteAllText(_filePath, json);
+        }
+
+        // получить все задачи
+        public List<Task> GetAllTasks()
+        {
+            return _tasks;
+        }
+
+        // добавить новую задачу
+        public void AddTask(string title, string description, DateTime dueDate, Priority priority)
+        {
+            var task = new Task(_nextId, title, description, dueDate, priority);
+            _tasks.Add(task);
+            _nextId++; 
+        }
+
+        // удалить задачу по ID
+        public void RemoveTask(int taskId)
+        {
+            var task = _tasks.FirstOrDefault(t => t.Id == taskId);
+
+            if (task != null)
+            {
+                _tasks.Remove(task);
+            }
+        }
+
+        // изменить статус задачи
+        public void UpdateTaskStatus(int taskId, TaskStatus newStatus)
+        {
+            var task = _tasks.FirstOrDefault(t => t.Id == taskId);
+
+            if (task != null)
+            {
+                if (newStatus == TaskStatus.Completed)
+                {
+                    task.MarkAsCompleted();
+                }
+                else if (newStatus == TaskStatus.Postponed)
+                {
+                    task.MarkAsPostponed();
+                }
+                else
+                {
+                    task.Status = newStatus;
+                }
+            }
+        }
+
+        // отфильтровать задачи по статусу
+        public List<Task> FilterByStatus(TaskStatus status)
+        {
+            return _tasks.Where(t => t.Status == status).ToList();
+        }
+
+        // отсортировать задачи по дате
+        public List<Task> SortByDate(bool ascending = true)
+        {
+            if (ascending)
+            {
+                return _tasks.OrderBy(t => t.DueDate).ToList();
+            }
+            else
+            {
+                return _tasks.OrderByDescending(t => t.DueDate).ToList();
+            }
+        }
+
+        // отсортировать задачи по приоритету
+        public List<Task> SortByPriority(bool ascending = true)
+        {
+            if (ascending)
+            {
+                return _tasks.OrderBy(t => t.Priority).ToList();
+            }
+            else
+            {
+                return _tasks.OrderByDescending(t => t.Priority).ToList();
+            }
+        }
+    }
+}
