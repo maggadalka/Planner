@@ -97,6 +97,20 @@ namespace Planner.Services
             }
         }
 
+        // обновить существующую задачу
+        public void UpdateTask(int taskId, string title, string description, DateTime dueDate, Priority priority)
+        {
+            var task = _tasks.FirstOrDefault(t => t.Id == taskId);
+
+            if (task != null)
+            {
+                task.Title = title;
+                task.Description = description;
+                task.DueDate = dueDate;
+                task.Priority = priority;
+            }
+        }
+
         // изменить статус задачи
         public void UpdateTaskStatus(int taskId, TaskStatus newStatus)
         {
@@ -104,11 +118,11 @@ namespace Planner.Services
 
             if (task != null)
             {
-                if (newStatus == TaskStatus.Completed)
+                if (newStatus == TaskStatus.Выполнено)
                 {
                     task.MarkAsCompleted();
                 }
-                else if (newStatus == TaskStatus.Postponed)
+                else if (newStatus == TaskStatus.Отложено)
                 {
                     task.MarkAsPostponed();
                 }

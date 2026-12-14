@@ -11,11 +11,30 @@ namespace Planner.Views
 
         public bool IsConfirmed { get; private set; }
 
+        private bool _isEditMode;
+        private int _taskId;
+
+        // конструктор для добавления новой задачи
         public AddTaskWindow()
         {
             InitializeComponent();
-
+            _isEditMode = false;
+            _taskId = 0;
             DueDatePicker.SelectedDate = DateTime.Now.AddDays(1);
+        }
+
+        // конструктор для редактирования существующей задачи
+        public AddTaskWindow(Task taskToEdit)
+        {
+            InitializeComponent();
+            _isEditMode = true;
+            _taskId = taskToEdit.Id;
+            Title = "Редактировать задачу";
+
+            TitleTextBox.Text = taskToEdit.Title;
+            DescriptionTextBox.Text = taskToEdit.Description;
+            DueDatePicker.SelectedDate = taskToEdit.DueDate;
+            PriorityComboBox.SelectedIndex = (int)taskToEdit.Priority;
         }
 
         // кнопка "Добавить"
@@ -41,7 +60,7 @@ namespace Planner.Views
 
             // создание задачи
             NewTask = new Task(
-                0, 
+                _taskId,
                 TitleTextBox.Text.Trim(),
                 DescriptionTextBox.Text.Trim(),
                 DueDatePicker.SelectedDate.Value,
@@ -49,7 +68,7 @@ namespace Planner.Views
             );
 
             IsConfirmed = true;
-            this.Close(); 
+            this.Close();
         }
 
         // кнопка "Отмена"

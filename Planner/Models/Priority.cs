@@ -9,8 +9,8 @@ namespace Planner.Models
     // перечисление приоритетов задачи
     public enum Priority
     {
-        Low,      
-        Medium,   
-        High      
+        Низкий = 0,
+        Средний = 1,
+        Высокий = 2
     }
 }

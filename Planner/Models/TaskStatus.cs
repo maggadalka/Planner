@@ -9,9 +9,9 @@ namespace Planner.Models
     // перечисление статусов задачи
     public enum TaskStatus
     {
-        Planned,      
-        InProgress,   
-        Completed,    
-        Postponed   
+        Запланировано = 0,
+        ВПроцессе = 1,
+        Выполнено = 2,
+        Отложено = 3
     }
 }

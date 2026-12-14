@@ -23,5 +23,7 @@ namespace Planner.Interfaces
         List<Task> SortByDate(bool ascending = true);
 
         List<Task> SortByPriority(bool ascending = true);
+
+        void UpdateTask(int taskId, string title, string description, DateTime dueDate, Priority priority);
     }
 }

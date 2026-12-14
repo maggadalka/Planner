@@ -1,7 +1,7 @@
 ﻿<Window x:Class="Planner.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Планировщик задач" Height="600" Width="900"
+        Title="Планировщик задач" Height="600" Width="1020"
         WindowStartupLocation="CenterScreen">
 
     <Grid Margin="10">
@@ -22,7 +22,7 @@
             <!-- фильтр по статусу -->
             <TextBlock Text="Статус:" VerticalAlignment="Center" Margin="0,0,5,0"/>
             <ComboBox x:Name="StatusFilterComboBox" Width="150" Margin="0,0,10,0"
-                      SelectionChanged="StatusFilterComboBox_SelectionChanged">
+          SelectionChanged="StatusFilterComboBox_SelectionChanged">
                 <ComboBoxItem Content="Все" IsSelected="True"/>
                 <ComboBoxItem Content="Запланировано"/>
                 <ComboBoxItem Content="В процессе"/>
@@ -51,21 +51,25 @@
           GridLinesVisibility="Horizontal"
           BorderBrush="Gray" BorderThickness="1"
           RowHeight="30"
-          LoadingRow="TasksDataGrid_LoadingRow">
+          LoadingRow="TasksDataGrid_LoadingRow"
+          MouseDoubleClick="TasksDataGrid_MouseDoubleClick">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Заголовок" Binding="{Binding Title}" Width="200"/>
                 <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="250"/>
                 <DataGridTextColumn Header="Срок выполнения" Binding="{Binding DueDate, StringFormat=dd.MM.yyyy}" Width="120"/>
                 <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="100"/>
-                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="350"/>
             </DataGrid.Columns>
         </DataGrid>
 
         <!-- кнопки действий -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
             <Button x:Name="AddTaskButton" Content="Добавить задачу" 
-            Width="150" Height="30" Margin="0,0,10,0"
+            Width="131" Height="30" Margin="0,0,10,0"
             Click="AddTaskButton_Click"/>
+            <Button x:Name="EditTaskButton" Content="Редактировать" 
+            Width="140" Height="30" Margin="0,0,10,0"
+            Click="EditTaskButton_Click"/>
             <Button x:Name="DeleteTaskButton" Content="Удалить задачу" 
             Width="150" Height="30" Margin="0,0,10,0"
             Click="DeleteTaskButton_Click"/>
@@ -76,13 +80,13 @@
             Width="120" Height="30" Margin="0,0,10,0"
             Click="MarkPostponedButton_Click"/>
 
-            <!-- разделитель -->
+            <!-- Разделитель -->
             <Separator Width="20" Background="Transparent"/>
 
-            <Button x:Name="SaveButton" Content="Сохранить" 
+            <Button x:Name="SaveButton" Content=" Сохранить" 
             Width="130" Height="30" Margin="0,0,10,0"
             Click="SaveButton_Click" Background="LightGreen"/>
-            <Button x:Name="LoadButton" Content="Загрузить" 
+            <Button x:Name="LoadButton" Content=" Загрузить" 
             Width="130" Height="30"
             Click="LoadButton_Click" Background="LightBlue"/>
         </StackPanel>

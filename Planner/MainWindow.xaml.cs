@@ -36,9 +36,9 @@ namespace Planner
 
             if (_allTasks.Count == 0)
             {
-                _taskService.AddTask("Купить продукты", "Молоко, хлеб", DateTime.Now.AddDays(1), Priority.High);
-                _taskService.AddTask("Сделать домашку", "По программированию", DateTime.Now.AddDays(3), Priority.Medium);
-                _taskService.AddTask("Позвонить маме", "", DateTime.Now.AddDays(7), Priority.Low);
+                _taskService.AddTask("Купить продукты", "Молоко, хлеб", DateTime.Now.AddDays(1), Priority.Высокий);
+                _taskService.AddTask("Сделать домашку", "По программированию", DateTime.Now.AddDays(3), Priority.Средний);
+                _taskService.AddTask("Позвонить маме", "", DateTime.Now.AddDays(7), Priority.Низкий);
                 _taskService.SaveTasks();
                 _allTasks = _taskService.GetAllTasks();
             }
@@ -111,11 +111,11 @@ namespace Planner
         {
             switch (statusText)
             {
-                case "Запланировано": return TaskStatus.Planned;
-                case "В процессе": return TaskStatus.InProgress;
-                case "Выполнено": return TaskStatus.Completed;
-                case "Отложено": return TaskStatus.Postponed;
-                default: return TaskStatus.Planned;
+                case "Запланировано": return TaskStatus.Запланировано;
+                case "В процессе": return TaskStatus.ВПроцессе;
+                case "Выполнено": return TaskStatus.Выполнено;
+                case "Отложено": return TaskStatus.Отложено;
+                default: return TaskStatus.Запланировано;
             }
         }
 
@@ -143,12 +143,12 @@ namespace Planner
         // кнопка "Добавить задачу"
         private void AddTaskButton_Click(object sender, RoutedEventArgs e)
         {
+            // Создаём окно добавления задачи
             var addWindow = new Planner.Views.AddTaskWindow();
-
             addWindow.Owner = this;
-
             addWindow.ShowDialog();
 
+            // Если пользователь нажал "Добавить"
             if (addWindow.IsConfirmed && addWindow.NewTask != null)
             {
                 _taskService.AddTask(
@@ -163,6 +163,41 @@ namespace Planner
                 ApplyFilter();
 
                 MessageBox.Show("Задача добавлена!", "Успех",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        // кнопка "Редактировать задачу"
+        private void EditTaskButton_Click(object sender, RoutedEventArgs e)
+        {
+            Task selectedTask = (Task)TasksDataGrid.SelectedItem;
+
+            if (selectedTask == null)
+            {
+                MessageBox.Show("Выберите задачу для редактирования", "Внимание",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var editWindow = new Planner.Views.AddTaskWindow(selectedTask);
+            editWindow.Owner = this;
+            editWindow.ShowDialog();
+
+            if (editWindow.IsConfirmed && editWindow.NewTask != null)
+            {
+                _taskService.UpdateTask(
+                    editWindow.NewTask.Id,
+                    editWindow.NewTask.Title,
+                    editWindow.NewTask.Description,
+                    editWindow.NewTask.DueDate,
+                    editWindow.NewTask.Priority
+                );
+
+                _taskService.SaveTasks();
+                _allTasks = _taskService.GetAllTasks();
+                ApplyFilter();
+
+                MessageBox.Show("Задача обновлена!", "Успех",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
@@ -205,7 +240,7 @@ namespace Planner
 
             if (selectedTask != null)
             {
-                _taskService.UpdateTaskStatus(selectedTask.Id, TaskStatus.Completed);
+                _taskService.UpdateTaskStatus(selectedTask.Id, TaskStatus.Выполнено);
                 _taskService.SaveTasks();
 
                 _allTasks = _taskService.GetAllTasks();
@@ -225,7 +260,7 @@ namespace Planner
 
             if (selectedTask != null)
             {
-                _taskService.UpdateTaskStatus(selectedTask.Id, TaskStatus.Postponed);
+                _taskService.UpdateTaskStatus(selectedTask.Id, TaskStatus.Отложено);
                 _taskService.SaveTasks();
 
                 _allTasks = _taskService.GetAllTasks();
@@ -284,22 +319,22 @@ namespace Planner
 
             switch (task.Status)
             {
-                case TaskStatus.Completed:
+                case TaskStatus.Выполнено:
                     e.Row.Background = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(200, 240, 200));
                     break;
 
-                case TaskStatus.Postponed:
+                case TaskStatus.Отложено:
                     e.Row.Background = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(255, 255, 200));
                     break;
 
-                case TaskStatus.InProgress:
+                case TaskStatus.ВПроцессе:
                     e.Row.Background = new System.Windows.Media.SolidColorBrush(
                         System.Windows.Media.Color.FromRgb(200, 230, 255));
                     break;
 
-                case TaskStatus.Planned:
+                case TaskStatus.Запланировано:
                     if (task.DueDate < DateTime.Now.Date)
                     {
                         e.Row.Background = new System.Windows.Media.SolidColorBrush(
@@ -307,6 +342,11 @@ namespace Planner
                     }
                     break;
             }
+        }
+
+        private void TasksDataGrid_MouseDoubleClick(object sender, RoutedEventArgs e)
+        {
+            EditTaskButton_Click(sender, e);
         }
 
     }

@@ -24,8 +24,8 @@ namespace Planner.Models
         // конструктор
         public Task()
         {
-            Status = TaskStatus.Planned;
-            Priority = Priority.Medium;
+            Status = TaskStatus.Запланировано;
+            Priority = Priority.Средний;
             DueDate = DateTime.Now.AddDays(7); // по умолчанию через неделю
         }
 
@@ -37,19 +37,19 @@ namespace Planner.Models
             Description = description;
             DueDate = dueDate;
             Priority = priority;
-            Status = TaskStatus.Planned;
+            Status = TaskStatus.Запланировано;
         }
 
         // метод меняет статус задачи на "Выполнено"
         public void MarkAsCompleted()
         {
-            Status = TaskStatus.Completed;
+            Status = TaskStatus.Выполнено;
         }
 
         // метод меняет статус задачи на "Отложено"
         public void MarkAsPostponed()
         {
-            Status = TaskStatus.Postponed;
+            Status = TaskStatus.Отложено;
         }
 
         // метод возвращает текстовое описание задачи
