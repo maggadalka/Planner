@@ -1,4 +1,5 @@
 ﻿using Planner.Models;
+using Planner.Interfaces;
 using Planner.Services;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace Planner
 {
     public partial class MainWindow : Window
     {
-        private TaskService _taskService;
+        private ITaskService _taskService;
         private List<Task> _allTasks;
         private List<Task> _displayedTasks;
 

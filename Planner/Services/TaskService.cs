@@ -1,14 +1,16 @@
-﻿using Planner.Models;
+﻿using Planner.Interfaces;
+using Planner.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 
+
 namespace Planner.Services
 {
     // сервис для управления задачами
-    public class TaskService
+    public class TaskService : ITaskService
     {
         private List<Task> _tasks;
 
