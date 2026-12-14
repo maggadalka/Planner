@@ -1,28 +1,243 @@
-﻿using System;
+﻿using Planner.Models;
+using Planner.Services;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using System.Linq;
 
 namespace Planner
 {
-    /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
+        private TaskService _taskService;
+        private List<Task> _allTasks;
+        private List<Task> _displayedTasks;
+
         public MainWindow()
         {
             InitializeComponent();
+
+            // путь к папке Data
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string dataFolder = Path.Combine(baseDir, "..", "..", "..", "Data");
+
+            dataFolder = Path.GetFullPath(dataFolder);
+
+            Directory.CreateDirectory(dataFolder);
+
+            string filePath = Path.Combine(dataFolder, "tasks.json");
+
+            _taskService = new TaskService(filePath);
+            _taskService.LoadTasks();
+            _allTasks = _taskService.GetAllTasks();
+
+            if (_allTasks.Count == 0)
+            {
+                _taskService.AddTask("Купить продукты", "Молоко, хлеб", DateTime.Now.AddDays(1), Priority.High);
+                _taskService.AddTask("Сделать домашку", "По программированию", DateTime.Now.AddDays(3), Priority.Medium);
+                _taskService.AddTask("Позвонить маме", "", DateTime.Now.AddDays(7), Priority.Low);
+                _taskService.SaveTasks();
+                _allTasks = _taskService.GetAllTasks();
+            }
+
+            _displayedTasks = new List<Task>(_allTasks);
+            UpdateTaskList();
+
+            this.Closing += MainWindow_Closing;
+
+            System.Diagnostics.Debug.WriteLine($"=== Путь к файлу: {filePath} ===");
         }
+
+        private void UpdateTaskList()
+        {
+            TasksListView.ItemsSource = _displayedTasks;
+        }
+
+        private void ApplyFilter()
+        {
+            if (_taskService == null || _allTasks == null) return;
+
+            ComboBoxItem selectedStatus = (ComboBoxItem)StatusFilterComboBox.SelectedItem;
+            if (selectedStatus == null) return;
+
+            string statusText = selectedStatus.Content.ToString();
+            List<Task> filtered;
+
+            if (statusText == "Все")
+            {
+                filtered = new List<Task>(_allTasks);
+            }
+            else
+            {
+                TaskStatus status = ParseStatus(statusText);
+                filtered = _taskService.FilterByStatus(status);
+            }
+
+            ComboBoxItem selectedSort = (ComboBoxItem)SortComboBox.SelectedItem;
+            if (selectedSort != null)
+            {
+                string sortText = selectedSort.Content.ToString();
+                switch (sortText)
+                {
+                    case "По дате (возр.)":
+                        filtered = filtered.OrderBy(t => t.DueDate).ToList();
+                        break;
+                    case "По дате (убыв.)":
+                        filtered = filtered.OrderByDescending(t => t.DueDate).ToList();
+                        break;
+                    case "По приоритету (возр.)":
+                        filtered = filtered.OrderBy(t => t.Priority).ToList();
+                        break;
+                    case "По приоритету (убыв.)":
+                        filtered = filtered.OrderByDescending(t => t.Priority).ToList();
+                        break;
+                }
+            }
+
+            _displayedTasks = filtered;
+            UpdateTaskList();
+        }
+
+        private void ApplySorting()
+        {
+            ApplyFilter();
+        }
+
+        private TaskStatus ParseStatus(string statusText)
+        {
+            switch (statusText)
+            {
+                case "Запланировано": return TaskStatus.Planned;
+                case "В процессе": return TaskStatus.InProgress;
+                case "Выполнено": return TaskStatus.Completed;
+                case "Отложено": return TaskStatus.Postponed;
+                default: return TaskStatus.Planned;
+            }
+        }
+
+        private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_taskService == null) return;  
+
+            if (StatusFilterComboBox.SelectedItem != null)
+            {
+                ApplyFilter();
+            }
+        }
+
+        private void SortComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_taskService == null) return;  
+
+            if (SortComboBox.SelectedItem != null)
+            {
+                ApplySorting();
+            }
+        }
+
+
+        private void AddTaskButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Здесь будет окно добавления задачи", "Информация");
+        }
+
+        private void DeleteTaskButton_Click(object sender, RoutedEventArgs e)
+        {
+            Task selectedTask = (Task)TasksListView.SelectedItem;
+
+            if (selectedTask != null)
+            {
+                _taskService.RemoveTask(selectedTask.Id);
+                _taskService.SaveTasks();
+
+                _allTasks = _taskService.GetAllTasks();
+                ApplyFilter();
+
+                MessageBox.Show("Задача удалена", "Успех");
+            }
+            else
+            {
+                MessageBox.Show("Выберите задачу для удаления", "Внимание");
+            }
+        }
+
+        private void MarkCompletedButton_Click(object sender, RoutedEventArgs e)
+        {
+            Task selectedTask = (Task)TasksListView.SelectedItem;
+
+            if (selectedTask != null)
+            {
+                _taskService.UpdateTaskStatus(selectedTask.Id, TaskStatus.Completed);
+                _taskService.SaveTasks();
+
+                _allTasks = _taskService.GetAllTasks();
+                ApplyFilter();
+
+                MessageBox.Show("Задача отмечена как выполненная", "Успех");
+            }
+            else
+            {
+                MessageBox.Show("Выберите задачу", "Внимание");
+            }
+        }
+
+        private void MarkPostponedButton_Click(object sender, RoutedEventArgs e)
+        {
+            Task selectedTask = (Task)TasksListView.SelectedItem;
+
+            if (selectedTask != null)
+            {
+                _taskService.UpdateTaskStatus(selectedTask.Id, TaskStatus.Postponed);
+                _taskService.SaveTasks();
+
+                _allTasks = _taskService.GetAllTasks();
+                ApplyFilter();
+
+                MessageBox.Show("Задача отложена", "Успех");
+            }
+            else
+            {
+                MessageBox.Show("Выберите задачу", "Внимание");
+            }
+        }
+
+        // сохранение при закрытии окна
+        private void MainWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_taskService != null)
+            {
+                _taskService.SaveTasks();
+                System.Diagnostics.Debug.WriteLine("Задачи сохранены при закрытии");
+            }
+        }
+
+        // кнопка "Сохранить"
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_taskService != null)
+            {
+                _taskService.SaveTasks();
+                MessageBox.Show("Задачи сохранены в файл", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Diagnostics.Debug.WriteLine("Задачи сохранены вручную");
+            }
+        }
+
+        // кнопка "Загрузить"
+        private void LoadButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_taskService != null)
+            {
+                _taskService.LoadTasks();
+                _allTasks = _taskService.GetAllTasks();
+                _displayedTasks = new List<Task>(_allTasks);
+                ApplyFilter();
+                MessageBox.Show($"Загружено задач: {_allTasks.Count}", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Diagnostics.Debug.WriteLine($"Задачи загружены: {_allTasks.Count} шт.");
+            }
+        }
+
     }
+
 }

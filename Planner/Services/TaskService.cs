@@ -29,19 +29,30 @@ namespace Planner.Services
         {
             if (File.Exists(_filePath))
             {
-                string json = File.ReadAllText(_filePath);
-
-                _tasks = JsonSerializer.Deserialize<List<Task>>(json);
-
-                if (_tasks != null && _tasks.Count > 0)
+                try
                 {
-                    _nextId = _tasks.Max(t => t.Id) + 1;
+                    string json = File.ReadAllText(_filePath);
+
+                    if (!string.IsNullOrWhiteSpace(json))
+                    {
+                        var loadedTasks = JsonSerializer.Deserialize<List<Task>>(json);
+
+                        if (loadedTasks != null)
+                        {
+                            _tasks = loadedTasks;
+                            _nextId = _tasks.Count > 0 ? _tasks.Max(t => t.Id) + 1 : 1;
+                            return; 
+                        }
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    _tasks = new List<Task>();
+                    System.Diagnostics.Debug.WriteLine($"Ошибка загрузки: {ex.Message}");
                 }
             }
+
+            _tasks = new List<Task>();
+            _nextId = 1;
         }
 
         // сохранить задачи в файл
@@ -58,6 +69,10 @@ namespace Planner.Services
         // получить все задачи
         public List<Task> GetAllTasks()
         {
+            if (_tasks == null)
+            {
+                _tasks = new List<Task>();
+            }
             return _tasks;
         }
 
