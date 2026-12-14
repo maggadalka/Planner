@@ -53,7 +53,8 @@ namespace Planner
 
         private void UpdateTaskList()
         {
-            TasksListView.ItemsSource = _displayedTasks;
+            TasksDataGrid.ItemsSource = _displayedTasks;
+            TitleTextBlock.Text = $"Мои задачи ({_displayedTasks.Count} из {_allTasks.Count})";
         }
 
         private void ApplyFilter()
@@ -168,27 +169,39 @@ namespace Planner
 
         private void DeleteTaskButton_Click(object sender, RoutedEventArgs e)
         {
-            Task selectedTask = (Task)TasksListView.SelectedItem;
+            Task selectedTask = (Task)TasksDataGrid.SelectedItem;
 
-            if (selectedTask != null)
+            if (selectedTask == null)
             {
-                _taskService.RemoveTask(selectedTask.Id);
-                _taskService.SaveTasks();
-
-                _allTasks = _taskService.GetAllTasks();
-                ApplyFilter();
-
-                MessageBox.Show("Задача удалена", "Успех");
+                MessageBox.Show("Выберите задачу для удаления", "Внимание",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
-            else
+
+            var result = MessageBox.Show(
+                $"Удалить задачу \"{selectedTask.Title}\"?",
+                "Подтверждение удаления",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
             {
-                MessageBox.Show("Выберите задачу для удаления", "Внимание");
+                return; 
             }
+
+            _taskService.RemoveTask(selectedTask.Id);
+            _taskService.SaveTasks();
+
+            _allTasks = _taskService.GetAllTasks();
+            ApplyFilter();
+
+            MessageBox.Show("Задача удалена", "Успех",
+                MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void MarkCompletedButton_Click(object sender, RoutedEventArgs e)
         {
-            Task selectedTask = (Task)TasksListView.SelectedItem;
+            Task selectedTask = (Task)TasksDataGrid.SelectedItem;
 
             if (selectedTask != null)
             {
@@ -208,7 +221,7 @@ namespace Planner
 
         private void MarkPostponedButton_Click(object sender, RoutedEventArgs e)
         {
-            Task selectedTask = (Task)TasksListView.SelectedItem;
+            Task selectedTask = (Task)TasksDataGrid.SelectedItem;
 
             if (selectedTask != null)
             {
@@ -258,6 +271,41 @@ namespace Planner
                 ApplyFilter();
                 MessageBox.Show($"Загружено задач: {_allTasks.Count}", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
                 System.Diagnostics.Debug.WriteLine($"Задачи загружены: {_allTasks.Count} шт.");
+            }
+        }
+
+        // раскраска строки в зависимости от статуса и срока
+        private void TasksDataGrid_LoadingRow(object sender, System.Windows.Controls.DataGridRowEventArgs e)
+        {
+            Task task = e.Row.Item as Task;
+            if (task == null) return;
+
+            e.Row.Background = System.Windows.Media.Brushes.White;
+
+            switch (task.Status)
+            {
+                case TaskStatus.Completed:
+                    e.Row.Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(200, 240, 200));
+                    break;
+
+                case TaskStatus.Postponed:
+                    e.Row.Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(255, 255, 200));
+                    break;
+
+                case TaskStatus.InProgress:
+                    e.Row.Background = new System.Windows.Media.SolidColorBrush(
+                        System.Windows.Media.Color.FromRgb(200, 230, 255));
+                    break;
+
+                case TaskStatus.Planned:
+                    if (task.DueDate < DateTime.Now.Date)
+                    {
+                        e.Row.Background = new System.Windows.Media.SolidColorBrush(
+                            System.Windows.Media.Color.FromRgb(255, 200, 200));
+                    }
+                    break;
             }
         }
 

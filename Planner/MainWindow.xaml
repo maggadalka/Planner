@@ -13,11 +13,8 @@
         </Grid.RowDefinitions>
 
         <!-- заголовок -->
-        <TextBlock Grid.Row="0" 
-                   Text="Мои задачи" 
-                   FontSize="24" 
-                   FontWeight="Bold" 
-                   Margin="0,0,0,10"/>
+        <TextBlock Grid.Row="0" x:Name="TitleTextBlock" 
+           Text="Мои задачи" FontSize="24" FontWeight="Bold" Margin="0,0,0,10"/>
 
         <!-- фильтры и сортировка -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
@@ -45,27 +42,24 @@
         </StackPanel>
 
         <!-- список задач -->
-        <ListView x:Name="TasksListView" Grid.Row="2" 
-                  BorderBrush="Gray" BorderThickness="1">
-            <ListView.View>
-                <GridView>
-                    <GridViewColumn Header="Заголовок" Width="200"
-                                    DisplayMemberBinding="{Binding Title}"/>
-                    
-                    <GridViewColumn Header="Описание" Width="250"
-                                    DisplayMemberBinding="{Binding Description}"/>
-                    
-                    <GridViewColumn Header="Срок выполнения" Width="120"
-                                    DisplayMemberBinding="{Binding DueDate, StringFormat=dd.MM.yyyy}"/>
-                    
-                    <GridViewColumn Header="Приоритет" Width="100"
-                                    DisplayMemberBinding="{Binding Priority}"/>
-                    
-                    <GridViewColumn Header="Статус" Width="120"
-                                    DisplayMemberBinding="{Binding Status}"/>
-                </GridView>
-            </ListView.View>
-        </ListView>
+        <DataGrid x:Name="TasksDataGrid" Grid.Row="2" 
+          AutoGenerateColumns="False"
+          IsReadOnly="True"
+          SelectionMode="Single"
+          CanUserAddRows="False"
+          CanUserDeleteRows="False"
+          GridLinesVisibility="Horizontal"
+          BorderBrush="Gray" BorderThickness="1"
+          RowHeight="30"
+          LoadingRow="TasksDataGrid_LoadingRow">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Заголовок" Binding="{Binding Title}" Width="200"/>
+                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="250"/>
+                <DataGridTextColumn Header="Срок выполнения" Binding="{Binding DueDate, StringFormat=dd.MM.yyyy}" Width="120"/>
+                <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="100"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
 
         <!-- кнопки действий -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
