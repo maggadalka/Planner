@@ -27,9 +27,9 @@ namespace Planner.Views
         public AddTaskWindow(Task taskToEdit)
         {
             InitializeComponent();
-            _isEditMode = true;
             _taskId = taskToEdit.Id;
             Title = "Редактировать задачу";
+            FormTitle.Text = "Редактировать задачу";
 
             TitleTextBox.Text = taskToEdit.Title;
             DescriptionTextBox.Text = taskToEdit.Description;
